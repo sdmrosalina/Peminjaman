@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Peminjaman Ruangan & Mobil Dinas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f5fb;--card:#fff;--tx:#1f2340;--mut:#687091;--ln:#e6e8f4;--pri:#6f5fd6;--pri2:#ebe7fc;--ok:#23825a;--warn:#a77300;--bad:#c93d3d}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.5 'Plus Jakarta Sans',system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+h1{font-size:22px;margin:0 0 4px}h2{font-size:16px;margin:0 0 12px}
+.side{position:fixed;inset:0 auto 0 0;width:230px;background:#fff;border-right:1px solid var(--ln);padding:22px 14px;display:flex;flex-direction:column;gap:4px;z-index:5}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px;padding:0 8px 18px}
+.brand i{width:30px;height:30px;border-radius:10px;background:linear-gradient(135deg,#a99bf5,#7bb6f5)}
+.side a{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;color:var(--mut);text-decoration:none;font-weight:500}
+.side a[data-v=admin]{margin-top:auto}.side a.on{background:var(--pri2);color:var(--pri);font-weight:600}
+.side small{color:var(--mut);padding:0 8px}
+main{margin-left:230px;padding:28px 32px 48px;max-width:1180px}
+.sub{color:var(--mut);margin:0 0 20px}
+.card{background:var(--card);border:1px solid var(--ln);border-radius:18px;padding:18px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
+.stat{border-radius:18px;padding:16px 18px;color:#2a2a4a}
+.stat b{display:block;font-size:30px;line-height:1.1;margin-top:6px}
+.cols{display:grid;grid-template-columns:1.4fr 1fr;gap:16px}
+.row{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--ln)}
+.row:first-of-type{border-top:0}
+.dot{width:10px;height:10px;border-radius:50%;margin-top:6px;flex:none}
+.t{font-weight:600}.m{color:var(--mut);font-size:12.5px}
+.btn{border:0;border-radius:12px;padding:10px 16px;font:inherit;font-weight:600;cursor:pointer;background:var(--pri);color:#fff;text-decoration:none;display:inline-block}
+.btn.g{background:var(--pri2);color:var(--pri)}.btn:disabled{opacity:.45;cursor:not-allowed}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.bar h2{margin:0;min-width:150px}.sp{flex:1}
+select,input,textarea{font:inherit;color:inherit;border:1px solid var(--ln);border-radius:12px;padding:10px 12px;background:#fff;width:100%}
+.bar select{width:auto}
+select:focus,input:focus,textarea:focus,.btn:focus-visible,.cell:focus-visible{outline:2px solid var(--pri);outline-offset:1px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.dn{text-align:center;font-weight:600;color:var(--mut);font-size:12px;padding:4px 0}
+.cell{min-height:104px;background:#fff;border:1px dashed var(--ln);border-radius:14px;padding:6px;cursor:pointer;overflow:hidden;text-align:left}
+.cell.out{background:#fafbfe;opacity:.55}.cell.sel{border:2px solid var(--pri);padding:5px}
+.cell .d{font-weight:600;font-size:12px;display:inline-block;min-width:22px;text-align:center;border-radius:20px;padding:1px 4px}
+.cell.now .d{background:var(--pri);color:#fff}
+.chip{display:block;font-size:11.5px;border-radius:8px;padding:2px 6px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip.w{border:1px dashed currentColor;background:#fff!important}
+.more{font-size:11px;color:var(--mut);margin-top:2px}
+.badge{font-size:11.5px;font-weight:600;border-radius:20px;padding:2px 9px;display:inline-block}
+.b-w{background:#fff3cd;color:var(--warn)}.b-ok{background:#d8f3e6;color:var(--ok)}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:760px}
+.form .f{display:flex;flex-direction:column;gap:5px}.form .full{grid-column:1/-1}
+label{font-weight:600;font-size:13px}.opt{color:var(--mut);font-weight:400}
+.hp{position:absolute;left:-9999px}
+.msg{border-radius:14px;padding:12px 14px;font-weight:500}
+.msg.ok{background:#d8f3e6;color:#16583c}.msg.er{background:#fde0e0;color:#8f2525}.msg.in{background:var(--pri2);color:#4a3fa8}
+.nav-b{display:none}
+@media(max-width:860px){
+.side{inset:auto 0 0 0;width:auto;flex-direction:row;padding:6px;border-top:1px solid var(--ln);border-right:0;justify-content:space-around}
+.brand,.side small{display:none}
+.side a{flex-direction:column;gap:0;font-size:10.5px;padding:6px 4px;text-align:center;flex:1}
+main{margin:0;padding:18px 14px 90px}
+.stats{grid-template-columns:1fr 1fr}.cols{grid-template-columns:1fr}
+.cell{min-height:58px;padding:4px}.chip{font-size:0;height:6px;padding:0;border-radius:4px}
+.form{grid-template-columns:1fr}.cell .d{font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+.it{border-top:1px solid var(--ln);padding:14px 0}.it:first-child{border-top:0}
+.it .g{display:grid;grid-template-columns:1fr 1fr;gap:2px 18px;margin:6px 0}
+.act{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.btn.s{padding:7px 12px;font-size:13px}
+.btn.r{background:#fde0e0;color:var(--bad)}.btn.w{background:#d8f3e6;color:#16583c}
+.b-x{background:#fde0e0;color:var(--bad)}.nt{margin-bottom:12px}
+@media(max-width:860px){.it .g{grid-template-columns:1fr}.side a{font-size:9.5px}}
+</style>
+</head>
+<body>
+<nav class="side" aria-label="Menu utama">
+ <div class="brand"><i></i>Layanan Umum</div>
+ <a href="#beranda" data-v="beranda">🏠<span>Beranda</span></a>
+ <a href="#ruangan" data-v="ruangan">📅<span>Kalender Ruangan</span></a>
+ <a href="#mobil" data-v="mobil">🚗<span>Kalender Mobil</span></a>
+ <a href="#form-ruangan" data-v="form-ruangan">🏢<span>Pinjam Ruangan</span></a>
+ <a href="#form-mobil" data-v="form-mobil">🔑<span>Pakai Mobil</span></a>
+ <a href="#admin" data-v="admin">🔒<span>Admin</span></a>
+ <small>Pengajuan diverifikasi admin, lalu konfirmasi dikirim lewat WhatsApp.</small>
+</nav>
+<main id="main"><p>Memuat…</p></main>
+
+<script>
+// ====== PENGATURAN: tempel URL Web App (berakhiran /exec) di bawah ini ======
+const API = "https://script.google.com/macros/s/AKfycbwlQryzLMQYf7CAiSpEwznSwfHQJ0WZgfNDJMhXL37hGgPH5tsF_qR2nbrKxWM1aPtGLA/exec";
+// ============================================================================
+
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const BLN = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+const HARI = ['Sen','Sel','Rab','Kam','Jum','Sab','Min'];
+const WARNA = [['#e4dcff','#4b3fa0'],['#d3eaff','#1f5a8f'],['#ffe2c0','#8a4b0b'],['#ffd4e3','#9b2c5a'],['#d2f2e2','#1d6a47'],['#fff1b3','#756000'],['#dfe5ff','#3a4aa8'],['#ffd9d2','#9a3a28']];
+const today = () => new Date().toLocaleDateString('sv-SE', {timeZone: 'Asia/Jakarta'});
+const addDays = (s, n) => { const d = new Date(s + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+const tglIndo = s => { const [y, m, d] = s.split('-'); return `${+d} ${BLN[m - 1]} ${y}`; };
+
+async function get(p) {
+  if (API.startsWith('PASTE')) throw new Error('URL Web App belum diisi di index.html (baris API).');
+  const r = await fetch(API + '?' + new URLSearchParams(p));
+  const j = await r.json(); if (!j.ok) throw new Error(j.error); return j;
+}
+async function post(b) {
+  const r = await fetch(API, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify(b)});
+  const j = await r.json(); if (!j.ok) throw new Error(j.error); return j;
+}
+
+let master = null;
+async function loadMaster() { if (!master) master = await get({action: 'master'}); return master; }
+const namaSumber = (jenis) => master[jenis].map(x => jenis === 'mobil' ? x.label : x.nama);
+const warna = (jenis, sumber) => WARNA[Math.max(0, namaSumber(jenis).indexOf(sumber)) % WARNA.length];
+const jam = e => e.mulai.slice(11, 16) + '–' + e.selesai.slice(11, 16);
+const rentang = e => {
+  const a = e.mulai.slice(0, 10), b = e.selesai.slice(0, 10);
+  return a === b ? `${tglIndo(a)}, ${jam(e)}` : `${tglIndo(a)} ${e.mulai.slice(11, 16)} – ${tglIndo(b)} ${e.selesai.slice(11, 16)}`;
+};
+const badge = s => s === 'Terverifikasi' ? '<span class="badge b-ok">Terverifikasi</span>' : '<span class="badge b-w">Menunggu verifikasi</span>';
+const err = m => `<div class="msg er" role="alert">${esc(m)}</div>`;
+
+/* ---------- Beranda ---------- */
+async function vBeranda(el) {
+  el.innerHTML = `<h1>Beranda</h1><p class="sub">Jadwal ruangan dan mobil dinas hari ini, ${tglIndo(today())}.</p><div id="bx"><p>Memuat…</p></div>`;
+  try {
+    await loadMaster();
+    const [rg, mb, rs] = await Promise.all([
+      get({action: 'jadwal', jenis: 'ruangan', dari: today(), sampai: today()}),
+      get({action: 'jadwal', jenis: 'mobil', dari: today(), sampai: today()}),
+      get({action: 'ringkasan'})]).then(([a, b, c]) => [a.jadwal, b.jadwal, c.ringkasan]);
+    const R = rs.ruangan, M = rs.mobil;
+    const st = (t, n, c) => `<div class="stat" style="background:${c}">${t}<b>${n}</b></div>`;
+    const list = (arr, jenis) => arr.length ? arr.map(e => {
+      const c = warna(jenis, e.sumber);
+      return `<div class="row"><span class="dot" style="background:${c[1]}"></span><div><div class="t">${esc(e.kegiatan)}</div><div class="m">${jam(e)} · ${esc(e.sumber)} · ${esc(e.peminjam)}</div></div></div>`;
+    }).join('') : '<p class="m">Belum ada jadwal hari ini.</p>';
+    $('#bx').innerHTML = `
+     <div class="stats">
+      ${st('Ruangan terpakai hari ini', R.berlangsungHariIni, '#e4dcff')}
+      ${st('Mobil dipakai hari ini', M.berlangsungHariIni, '#d3eaff')}
+      ${st('Pengajuan bulan ini', R.totalBulanIni + M.totalBulanIni, '#ffe2c0')}
+      ${st('Menunggu verifikasi', R.menunggu + M.menunggu, '#d2f2e2')}
+     </div>
+     <div class="bar"><a class="btn" href="#form-ruangan">Pinjam ruangan</a><a class="btn g" href="#form-mobil">Pakai mobil dinas</a></div>
+     <div class="cols">
+      <div class="card"><h2>Ruangan hari ini</h2>${list(rg, 'ruangan')}</div>
+      <div class="card"><h2>Mobil dinas hari ini</h2>${list(mb, 'mobil')}</div>
+     </div>`;
+  } catch (e) { $('#bx').innerHTML = err(e.message); }
+}
+
+/* ---------- Kalender ---------- */
+const cal = {};
+async function vKalender(el, jenis) {
+  const n = new Date(today() + 'T00:00:00Z');
+  if (cal.jenis !== jenis) Object.assign(cal, {jenis, y: n.getUTCFullYear(), m: n.getUTCMonth(), filter: '', sel: today()});
+  el.innerHTML = `<h1>Kalender ${jenis === 'ruangan' ? 'Ruangan' : 'Mobil Dinas'}</h1><p class="sub">Semua jadwal yang sudah diajukan. Garis putus-putus berarti masih menunggu verifikasi.</p>
+   <div class="bar"><button class="btn g" id="pv" aria-label="Bulan sebelumnya">‹</button><button class="btn g" id="nx" aria-label="Bulan berikutnya">›</button>
+    <h2 id="jd"></h2><button class="btn g" id="hi">Hari ini</button>
+    <select id="fl" aria-label="Filter"></select><span class="sp"></span>
+    <a class="btn" href="#form-${jenis}">${jenis === 'ruangan' ? 'Pinjam ruangan' : 'Pakai mobil'}</a></div>
+   <div id="cx"><p>Memuat…</p></div><div class="card" id="dp" style="margin-top:14px"></div>`;
+  try { await loadMaster(); } catch (e) { $('#cx').innerHTML = err(e.message); return; }
+  const fl = $('#fl');
+  fl.innerHTML = `<option value="">Semua ${jenis === 'ruangan' ? 'ruangan' : 'mobil'}</option>` + namaSumber(jenis).map(s => `<option>${esc(s)}</option>`).join('');
+  fl.value = cal.filter;
+  fl.onchange = () => { cal.filter = fl.value; drawCal(); };
+  $('#pv').onclick = () => { cal.m--; if (cal.m < 0) { cal.m = 11; cal.y--; } loadCal(); };
+  $('#nx').onclick = () => { cal.m++; if (cal.m > 11) { cal.m = 0; cal.y++; } loadCal(); };
+  $('#hi').onclick = () => { cal.y = n.getUTCFullYear(); cal.m = n.getUTCMonth(); cal.sel = today(); loadCal(); };
+  loadCal();
+}
+async function loadCal() {
+  const first = `${cal.y}-${String(cal.m + 1).padStart(2, '0')}-01`;
+  const dow = (new Date(first + 'T00:00:00Z').getUTCDay() + 6) % 7;
+  cal.start = addDays(first, -dow); cal.end = addDays(cal.start, 41);
+  $('#jd').textContent = `${BLN[cal.m]} ${cal.y}`;
+  $('#cx').innerHTML = '<p>Memuat…</p>';
+  const key = cal.jenis; const tok = cal.tok = Math.random();
+  try {
+    const r = await get({action: 'jadwal', jenis: cal.jenis, dari: cal.start, sampai: cal.end});
+    if (tok !== cal.tok || key !== cal.jenis) return;
+    cal.data = r.jadwal; drawCal();
+  } catch (e) { $('#cx').innerHTML = err(e.message); }
+}
+function drawCal() {
+  const by = {};
+  cal.data.filter(e => !cal.filter || e.sumber === cal.filter).forEach(e => {
+    let a = e.mulai.slice(0, 10), b = e.selesai.slice(0, 10);
+    if (b > a && e.selesai.slice(11, 16) === '00:00') b = addDays(b, -1);
+    for (let d = a, i = 0; d <= b && i < 40; d = addDays(d, 1), i++) (by[d] = by[d] || []).push(e);
+  });
+  let h = HARI.map(d => `<div class="dn">${d}</div>`).join('');
+  for (let i = 0; i < 42; i++) {
+    const d = addDays(cal.start, i), ev = by[d] || [], out = +d.slice(5, 7) - 1 !== cal.m;
+    h += `<button class="cell${out ? ' out' : ''}${d === today() ? ' now' : ''}${d === cal.sel ? ' sel' : ''}" data-d="${d}" aria-label="${tglIndo(d)}, ${ev.length} jadwal"><span class="d">${+d.slice(8)}</span>` +
+      ev.slice(0, 3).map(e => { const c = warna(cal.jenis, e.sumber);
+        return `<span class="chip${e.status === 'Menunggu' ? ' w' : ''}" style="background:${c[0]};color:${c[1]}">${e.mulai.slice(11, 16)} ${esc(e.kegiatan)}</span>`; }).join('') +
+      (ev.length > 3 ? `<div class="more">+${ev.length - 3} lagi</div>` : '') + '</button>';
+  }
+  $('#cx').innerHTML = `<div class="cal">${h}</div>`;
+  document.querySelectorAll('.cell').forEach(c => c.onclick = () => { cal.sel = c.dataset.d; drawCal(); });
+  const l = by[cal.sel] || [];
+  $('#dp').innerHTML = `<h2>${tglIndo(cal.sel)}</h2>` + (l.length ? l.map(e => { const c = warna(cal.jenis, e.sumber);
+    return `<div class="row"><span class="dot" style="background:${c[1]}"></span><div><div class="t">${esc(e.kegiatan)} ${badge(e.status)}</div>
+     <div class="m">${esc(rentang(e))}</div><div class="m">${esc(e.sumber)} · Peminjam: ${esc(e.peminjam)}</div></div></div>`; }).join('')
+    : '<p class="m">Tidak ada jadwal pada tanggal ini.</p>');
+}
+
+/* ---------- Form ---------- */
+async function vForm(el, jenis) {
+  const R = jenis === 'ruangan';
+  el.innerHTML = `<h1>${R ? 'Peminjaman Ruangan' : 'Pemakaian Mobil Dinas'}</h1><p class="sub">Isi data di bawah. Pengajuan akan diverifikasi admin, lalu kamu dikabari lewat WhatsApp.</p><div id="fx"><p>Memuat…</p></div>`;
+  try { await loadMaster(); } catch (e) { $('#fx').innerHTML = err(e.message); return; }
+  const t = today();
+  const opts = R ? master.ruangan.map(x => `<option value="${esc(x.nama)}">${esc(x.nama)} (kapasitas ${esc(x.kapasitas)})</option>`)
+                 : master.mobil.map(x => `<option value="${esc(x.label)}">${esc(x.label)}</option>`);
+  $('#fx').innerHTML = `<form class="form card" id="fm" novalidate>
+   <div class="f"><label for="nama">Nama lengkap</label><input id="nama" autocomplete="name" required></div>
+   <div class="f"><label for="nip">NIP</label><input id="nip" inputmode="numeric" required></div>
+   <div class="f"><label for="unit">Unit kerja</label><input id="unit" required></div>
+   <div class="f"><label for="wa">Nomor WhatsApp</label><input id="wa" type="tel" placeholder="081234567890" required></div>
+   <div class="f full"><label for="sumber">${R ? 'Nama ruangan' : 'Mobil dinas (jenis dan plat)'}</label><select id="sumber" required><option value="">Pilih…</option>${opts.join('')}</select></div>
+   <div class="f"><label for="tanggalMulai">Tanggal mulai</label><input id="tanggalMulai" type="date" min="${t}" required></div>
+   <div class="f"><label for="jamMulai">Jam mulai</label><input id="jamMulai" type="time" required></div>
+   <div class="f"><label for="tanggalSelesai">Tanggal selesai</label><input id="tanggalSelesai" type="date" min="${t}" required></div>
+   <div class="f"><label for="jamSelesai">Jam selesai</label><input id="jamSelesai" type="time" required></div>
+   <div class="f full"><div id="cek" class="msg in" aria-live="polite">Pilih ${R ? 'ruangan' : 'mobil'}, tanggal, dan jam untuk mengecek ketersediaan.</div></div>
+   <div class="f full"><label for="keperluan">Keperluan / nama kegiatan</label><textarea id="keperluan" rows="2" maxlength="300" required></textarea></div>
+   <div class="f full"><label for="link">Link bukti ijin <span class="opt">(opsional, Google Drive)</span></label><input id="link" type="url" placeholder="https://drive.google.com/…"></div>
+   <input class="hp" id="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+   <div class="full" id="hasil"></div>
+   <div class="full"><button class="btn" id="kirim" type="submit">Kirim pengajuan</button></div></form>`;
+  const ids = ['nama','nip','unit','wa','sumber','tanggalMulai','jamMulai','tanggalSelesai','jamSelesai','keperluan','link','website'];
+  const v = k => $('#' + k).value.trim();
+  let free = false, seq = 0;
+  $('#tanggalMulai').onchange = () => { const s = $('#tanggalSelesai'); s.min = v('tanggalMulai'); if (!s.value || s.value < s.min) s.value = s.min; cekSlot(); };
+  ['sumber','jamMulai','tanggalSelesai','jamSelesai'].forEach(k => $('#' + k).onchange = cekSlot);
+  async function cekSlot() {
+    const b = $('#cek'), p = {action: 'cek', jenis, sumber: v('sumber'), tanggalMulai: v('tanggalMulai'), jamMulai: v('jamMulai'), tanggalSelesai: v('tanggalSelesai'), jamSelesai: v('jamSelesai')};
+    if (Object.values(p).some(x => !x)) return;
+    if (p.tanggalMulai + p.jamMulai >= p.tanggalSelesai + p.jamSelesai) { b.className = 'msg er'; b.textContent = 'Waktu selesai harus setelah waktu mulai.'; free = false; return; }
+    const me = ++seq; b.className = 'msg in'; b.textContent = 'Mengecek ketersediaan…';
+    try { const r = await get(p); if (me !== seq) return; free = r.tersedia; b.className = 'msg ' + (r.tersedia ? 'ok' : 'er'); b.textContent = r.pesan; }
+    catch (e) { if (me !== seq) return; free = false; b.className = 'msg er'; b.textContent = e.message; }
+  }
+  $('#fm').onsubmit = async ev => {
+    ev.preventDefault(); const h = $('#hasil'), btn = $('#kirim');
+    for (const k of ids.slice(0, 9).concat('keperluan')) if (!v(k)) { h.innerHTML = err('Lengkapi semua kolom yang wajib diisi.'); $('#' + k).focus(); return; }
+    if (!free) { h.innerHTML = err('Jadwal belum tersedia atau belum dicek. Periksa pesan ketersediaan di atas.'); return; }
+    btn.disabled = true; btn.textContent = 'Mengirim…'; h.innerHTML = '';
+    try {
+      const d = {action: 'ajukan', jenis}; ids.forEach(k => d[k] = v(k));
+      const r = await post(d);
+      $('#fx').innerHTML = `<div class="card" style="max-width:760px"><div class="msg ok"><b>Pengajuan terkirim.</b><br>Nomor pengajuan: <b>${esc(r.id)}</b>. Catat nomor ini. Status: menunggu verifikasi admin.</div>
+        <p class="bar" style="margin-top:14px"><a class="btn" href="#${jenis}">Lihat kalender</a><a class="btn g" href="#form-${jenis}" onclick="setTimeout(route)">Buat pengajuan lain</a></p></div>`;
+    } catch (e) { h.innerHTML = err(e.message); btn.disabled = false; btn.textContent = 'Kirim pengajuan'; }
+  };
+}
+
+
+/* ---------- Admin ---------- */
+const adm = {jenis: 'ruangan', status: 'Menunggu', notice: ''};
+const tok = () => sessionStorage.getItem('tok');
+const lewat = e => { if (/Sesi admin/.test(e.message)) { sessionStorage.removeItem('tok'); route(); return true; } };
+function vAdmin(el) {
+  if (!tok()) {
+    el.innerHTML = `<h1>Masuk Admin</h1><p class="sub">Khusus petugas yang memverifikasi pengajuan.</p>
+     <form class="form card" id="lg" style="max-width:420px;grid-template-columns:1fr"><div class="f"><label for="an">Nama admin</label><input id="an" required></div>
+     <div class="f"><label for="ap">Password</label><input id="ap" type="password" autocomplete="current-password" required></div>
+     <div id="lh"></div><div><button class="btn" type="submit">Masuk</button></div></form>`;
+    $('#lg').onsubmit = async ev => { ev.preventDefault(); $('#lh').innerHTML = '';
+      try { const r = await post({action: 'login', nama: $('#an').value, password: $('#ap').value}); sessionStorage.setItem('tok', r.token); route(); }
+      catch (e) { $('#lh').innerHTML = err(e.message); } };
+    return;
+  }
+  el.innerHTML = `<h1>Verifikasi Pengajuan</h1><p class="sub" id="ad"></p>
+   <div class="bar"><select id="aj" aria-label="Jenis"><option value="ruangan">Peminjaman ruangan</option><option value="mobil">Pemakaian mobil dinas</option></select>
+   <select id="as" aria-label="Status"><option>Menunggu</option><option>Terverifikasi</option><option>Dibatalkan</option><option value="">Semua status</option></select>
+   <span class="sp"></span><button class="btn g" id="out">Keluar</button></div><div id="nt"></div><div class="card" id="al"><p>Memuat…</p></div>`;
+  $('#aj').value = adm.jenis; $('#as').value = adm.status;
+  $('#aj').onchange = () => { adm.jenis = $('#aj').value; adm.notice = ''; loadAdm(); };
+  $('#as').onchange = () => { adm.status = $('#as').value; loadAdm(); };
+  $('#out').onclick = () => { sessionStorage.removeItem('tok'); route(); };
+  $('#al').onclick = admClick;
+  loadAdm();
+}
+async function loadAdm() {
+  $('#nt').innerHTML = adm.notice;
+  try {
+    const r = await post({action: 'daftar', token: tok(), jenis: adm.jenis, status: adm.status});
+    const h = r.hitung;
+    $('#ad').innerHTML = `Masuk sebagai <b>${esc(r.admin)}</b>. Menunggu: <b>${h.Menunggu}</b>, terverifikasi: <b>${h.Terverifikasi}</b>, dibatalkan: <b>${h.Dibatalkan}</b>.`;
+    $('#al').innerHTML = r.items.length ? r.items.map(admItem).join('') : '<p class="m">Tidak ada pengajuan dengan status ini.</p>';
+  } catch (e) { if (!lewat(e)) $('#al').innerHTML = err(e.message); }
+}
+const waBtn = (e, c) => e.waLink && e.waLink.startsWith('https://wa.me/') ? `<a class="btn w ${c || 's'}" href="${esc(e.waLink)}" target="_blank" rel="noopener">Kirim WhatsApp ke ${esc(e.nama)}</a>` : '';
+function admItem(e) {
+  const a = e.tanggalMulai, b = e.tanggalSelesai;
+  const w = a === b ? `${tglIndo(a)}, ${e.jamMulai}–${e.jamSelesai}` : `${tglIndo(a)} ${e.jamMulai} – ${tglIndo(b)} ${e.jamSelesai}`;
+  const st = e.status === 'Terverifikasi' ? 'b-ok' : e.status === 'Dibatalkan' ? 'b-x' : 'b-w';
+  const link = /^https:\/\//.test(e.link) ? `<a href="${esc(e.link)}" target="_blank" rel="noopener">Buka bukti ijin</a>` : '<span class="m">Tidak ada bukti ijin</span>';
+  return `<div class="it" data-id="${esc(e.id)}"><div class="t">${esc(e.keperluan)} <span class="badge ${st}">${esc(e.status)}</span></div>
+   <div class="g"><div class="m">No. ${esc(e.id)}</div><div class="m">Diajukan: ${esc(e.waktuPengajuan.slice(0, 16).replace('T', ' '))}</div>
+   <div>${esc(e.sumber)}</div><div>${esc(w)}</div>
+   <div>${esc(e.nama)} (NIP ${esc(e.nip)})</div><div>${esc(e.unit)}, WA ${esc(e.wa)}</div><div>${link}</div>
+   ${e.status === 'Menunggu' ? '' : `<div class="m">Diproses oleh ${esc(e.diprosesOleh)}${e.alasan ? '. Alasan: ' + esc(e.alasan) : ''}</div>`}</div>
+   <div class="act">${e.status === 'Menunggu' ? '<button class="btn s" data-a="ok">Verifikasi</button>' : ''}
+   ${e.status !== 'Dibatalkan' ? '<button class="btn s r" data-a="no">Batalkan</button>' : ''}${waBtn(e)}</div>
+   <div class="nb" hidden style="margin-top:10px"><label>Alasan pembatalan <span class="opt">(wajib, dikirim ke pemohon)</span></label>
+   <textarea rows="2" maxlength="300"></textarea><div class="act"><button class="btn s r" data-a="go">Batalkan pengajuan</button><button class="btn s g" data-a="x">Tidak jadi</button></div></div></div>`;
+}
+async function admClick(ev) {
+  const btn = ev.target.closest('button[data-a]'); if (!btn) return;
+  const it = btn.closest('.it'), id = it.dataset.id, a = btn.dataset.a, nb = it.querySelector('.nb');
+  if (a === 'no') { nb.hidden = false; nb.querySelector('textarea').focus(); return; }
+  if (a === 'x') { nb.hidden = true; return; }
+  const alasan = nb.querySelector('textarea').value.trim();
+  if (a === 'go' && alasan.length < 3) { nb.querySelector('textarea').focus(); $('#nt').innerHTML = err('Alasan pembatalan wajib diisi.'); return; }
+  it.querySelectorAll('button').forEach(x => x.disabled = true);
+  try {
+    const r = await post({action: a === 'ok' ? 'verifikasi' : 'batalkan', token: tok(), jenis: adm.jenis, id, alasan});
+    adm.notice = `<div class="msg ok nt">${esc(r.item.id)} ${a === 'ok' ? 'terverifikasi' : 'dibatalkan'}. Kirim kabar ke pemohon: ${waBtn(r.item)}</div>`;
+    loadAdm();
+  } catch (e) { if (!lewat(e)) { $('#nt').innerHTML = err(e.message); it.querySelectorAll('button').forEach(x => x.disabled = false); } }
+}
+
+/* ---------- Router ---------- */
+function route() {
+  const v = (location.hash || '#beranda').slice(1), el = $('#main');
+  document.querySelectorAll('.side a').forEach(a => a.classList.toggle('on', a.dataset.v === v));
+  window.scrollTo(0, 0);
+  if (v === 'ruangan' || v === 'mobil') vKalender(el, v);
+  else if (v === 'form-ruangan') vForm(el, 'ruangan');
+  else if (v === 'admin') vAdmin(el);
+  else if (v === 'form-mobil') vForm(el, 'mobil');
+  else vBeranda(el);
+}
+addEventListener('hashchange', route); route();
+</script>
+</body>
+</html>
